@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚡ Calculadora de KKs · PokexGames</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(145deg, #e8f0fe 0%, #c8d8e8 100%);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Partículas flutuantes ── */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      animation: floatParticle linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% {
+        transform: translateY(100vh) rotate(0deg) scale(0.5);
+        opacity: 0;
+      }
+      10% { opacity: 0.2; }
+      90% { opacity: 0.2; }
+      100% {
+        transform: translateY(-10vh) rotate(720deg) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* ── Gengar flutuante no fundo ── */
+    .gengar-bg {
+      position: fixed;
+      bottom: -50px;
+      right: -50px;
+      width: 200px;
+      height: 200px;
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 0;
+      animation: gengarFloat 20s ease-in-out infinite;
+    }
+
+    @keyframes gengarFloat {
+      0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      25% { transform: translate(-30px, -20px) scale(1.05) rotate(5deg); }
+      50% { transform: translate(-10px, -40px) scale(0.95) rotate(-3deg); }
+      75% { transform: translate(20px, -15px) scale(1.02) rotate(4deg); }
+    }
+
+    /* ── Pikachu animado no card ── */
+    .pikachu-container {
+      position: absolute;
+      top: -30px;
+      right: -10px;
+      width: 80px;
+      height: 80px;
+      z-index: 3;
+      animation: pikachuBounce 3s ease-in-out infinite;
+      filter: drop-shadow(0 4px 12px rgba(212, 63, 42, 0.2));
+    }
+
+    @keyframes pikachuBounce {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+
+    .pikachu-container:hover {
+      animation-play-state: paused;
+      transform: scale(1.1);
+    }
+
+    /* ── fundo com padrão de pokebolas ── */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='12' fill='none' stroke='%23c0d0e0' stroke-width='1' opacity='0.25'/%3E%3Ccircle cx='30' cy='30' r='6' fill='%23c0d0e0' opacity='0.1'/%3E%3Ccircle cx='30' cy='30' r='3' fill='%23c0d0e0' opacity='0.15'/%3E%3C/svg%3E");
+      background-size: 80px 80px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── card principal ── */
+    .gamer-card {
+      max-width: 520px;
+      width: 100%;
+      background: linear-gradient(165deg, #ffffff 0%, #f5f9ff 100%);
+      border-radius: 32px 32px 28px 28px;
+      padding: 2rem 2rem 1.6rem;
+      box-shadow: 
+        0 8px 32px rgba(0, 20, 40, 0.15),
+        0 2px 8px rgba(0, 20, 40, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      position: relative;
+      z-index: 1;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      animation: cardEntrance 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      transform-origin: center;
+      overflow: visible;
+    }
+
+    @keyframes cardEntrance {
+      0% {
+        opacity: 0;
+        transform: scale(0.95) translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* ── cabeçalho ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.6rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 3px solid #e8edf4;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      position: relative;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    /* ── SVG Pokébola animada ── */
+    .pokeball-svg {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+      animation: pokeballSpin 4s ease-in-out infinite;
+    }
+
+    @keyframes pokeballSpin {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.05); }
+    }
+
+    .header h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #2a3a5a;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #d43f2a, #c0392b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+      animation: titleGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes titleGlow {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(212, 63, 42, 0.2)); }
+      50% { filter: drop-shadow(0 0 12px rgba(212, 63, 42, 0.3)); }
+    }
+
+    .header .badge {
+      background: #d43f2a15;
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      border: 2px solid #d43f2a30;
+      color: #d43f2a;
+      font-weight: 700;
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      animation: badgePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* ── campos ── */
+    .field-group {
+      margin-bottom: 1.4rem;
+      animation: slideUp 0.5s ease-out forwards;
+      opacity: 0;
+    }
+
+    .field-group:nth-child(1) { animation-delay: 0.1s; }
+    .field-group:nth-child(2) { animation-delay: 0.2s; }
+
+    @keyframes slideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #3a5070;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.3px;
+      margin-bottom: 0.4rem;
+    }
+
+    .field-label .emoji-icon {
+      font-size: 1.2rem;
+      animation: emojiBounce 2s ease-in-out infinite;
+    }
+
+    @keyframes emojiBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      background: #f0f4fa;
+      border-radius: 16px;
+      border: 2px solid #dce4ee;
+      padding: 0.1rem 0.1rem 0.1rem 1.2rem;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .input-wrapper:focus-within {
+      border-color: #d43f2a;
+      box-shadow: 0 0 0 4px #d43f2a15, inset 0 2px 6px rgba(0,0,0,0.03);
+      transform: scale(1.01);
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.75rem 0.2rem 0.75rem 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1a2a3a;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .input-wrapper input:focus {
+      color: #d43f2a;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #8a9bb0;
+      font-weight: 400;
+      font-size: 0.85rem;
+    }
+
+    .input-wrapper .currency-symbol {
+      color: #2a3a5a;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-right: 0.2rem;
+      background: #dce4ee;
+      padding: 0.2rem 0.8rem;
+      border-radius: 12px;
+      border: 1px solid #c8d2e0;
+      transition: all 0.3s;
+    }
+
+    .input-wrapper:focus-within .currency-symbol {
+      background: #d43f2a20;
+      border-color: #d43f2a;
+      color: #d43f2a;
+    }
+
+    /* ── botão ── */
+    .btn-calc {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(145deg, #d43f2a, #b5321f);
+      border: none;
+      border-radius: 16px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #ffffff;
+      letter-spacing: 2px;
+      box-shadow: 0 4px 0 #7a2218, 0 4px 16px rgba(212, 63, 42, 0.3);
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      margin: 0.6rem 0 1.6rem 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      border: 2px solid #e8604a55;
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.5s ease-out 0.3s forwards;
+      opacity: 0;
+    }
+
+    .btn-calc::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: btnShine 3s ease-in-out infinite;
+    }
+
+    @keyframes btnShine {
+      0%, 100% { transform: translate(-30%, -30%) scale(0.5); opacity: 0; }
+      50% { transform: translate(30%, 30%) scale(1.2); opacity: 1; }
+    }
+
+    .btn-calc:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 6px 0 #7a2218, 0 8px 30px rgba(212, 63, 42, 0.4);
+    }
+
+    .btn-calc:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 1px 0 #7a2218, 0 4px 16px rgba(212, 63, 42, 0.2);
+    }
+
+    .btn-calc .btn-icon {
+      font-size: 1.5rem;
+      animation: lightningFlash 2s ease-in-out infinite;
+    }
+
+    @keyframes lightningFlash {
+      0%, 90%, 100% { opacity: 1; }
+      95% { opacity: 0.3; transform: scale(0.8); }
+    }
+
+    /* ── resultado ── */
+    .result-box {
+      background: #f5f9ff;
+      border-radius: 20px;
+      padding: 1.4rem 1.2rem;
+      border: 2px solid #dce4ee;
+      box-shadow: inset 0 2px 12px rgba(0,0,0,0.02);
+      text-align: center;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      animation: slideUp 0.5s ease-out 0.4s forwards;
+      opacity: 0;
+    }
+
+    .result-box .label-small {
+      color: #5a7a9a;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 600;
+      background: #e8edf4;
+      display: inline-block;
+      padding: 0.1rem 1.2rem;
+      border-radius: 40px;
+      border: 1px solid #dce4ee;
+      transition: all 0.3s;
+    }
+
+    .result-box .kk-amount {
+      font-size: 3.8rem;
+      font-weight: 900;
+      color: #1a2a3a;
+      line-height: 1.2;
+      margin: 0.1rem 0 0.1rem;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+    }
+
+    .result-box .kk-amount .kk-label {
+      font-size: 1.8rem;
+      color: #5a7a9a;
+      font-weight: 700;
+    }
+
+    .kk-amount.pop {
+      animation: numberPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes numberPop {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .result-box .detail-line {
+      display: flex;
+      justify-content: center;
+      gap: 1.8rem;
+      flex-wrap: wrap;
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+      color: #4a6a8a;
+      border-top: 2px solid #e8edf4;
+      padding-top: 0.7rem;
+    }
+
+    .result-box .detail-line strong {
+      color: #1a2a3a;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+
+    .troco-highlight {
+      background: #e8f0f8;
+      padding: 0.15rem 1rem;
+      border-radius: 40px;
+      border: 1px solid #c8d8e8;
+      color: #2a4a6a;
+      font-weight: 600;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .troco-highlight.zero-troco {
+      background: #d4e8f0;
+      border-color: #80b0c8;
+      animation: trocoCelebrate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes trocoCelebrate {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); background: #b8d8e8; }
+      100% { transform: scale(1); }
+    }
+
+    .preco-unitario {
+      margin-top: 0.3rem;
+      font-size: 0.8rem;
+      color: #5a7a9a;
+      letter-spacing: 0.3px;
+    }
+
+    .preco-unitario strong {
+      color: #d43f2a;
+      font-weight: 700;
+    }
+
+    /* ── footer ── */
+    .footer-note {
+      margin-top: 1rem;
+      text-align: center;
+      color: #8a9bb0;
+      font-size: 0.6rem;
+      letter-spacing: 0.5px;
+      border-top: 2px solid #e8edf4;
+      padding-top: 0.7rem;
+      animation: slideUp 0.5s ease-out 0.5s forwards;
+      opacity: 0;
+      position: relative;
+    }
+
+    .footer-note .dev {
+      color: #6a8aaa;
+      font-weight: 400;
+      transition: all 0.3s;
+    }
+
+    .footer-note .dev:hover {
+      color: #d43f2a;
+    }
+
+    .footer-note .dev strong {
+      color: #d43f2a;
+      font-weight: 600;
+    }
+
+    .footer-note .separator {
+      color: #c0d0e0;
+      margin: 0 4px;
+    }
+
+    .footer-pokeball {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+      opacity: 0.4;
+      margin: 0 4px;
+      transition: all 0.3s;
+      animation: footerBallSpin 6s linear infinite;
+    }
+
+    @keyframes footerBallSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .footer-pokeball:hover {
+      opacity: 0.8;
+      transform: scale(1.2);
+    }
+
+    /* ── responsivo ── */
+    @media (max-width: 450px) {
+      .gamer-card {
+        padding: 1.5rem 1rem 1.2rem;
+        border-radius: 24px;
+      }
+      .header h1 {
+        font-size: 1.3rem;
+      }
+      .pokeball-svg {
+        width: 32px;
+        height: 32px;
+      }
+      .result-box .kk-amount {
+        font-size: 2.8rem;
+      }
+      .input-wrapper input {
+        font-size: 0.95rem;
+        padding: 0.6rem 0.1rem;
+      }
+      .btn-calc {
+        font-size: 1.1rem;
+        padding: 0.7rem;
+        gap: 8px;
+      }
+      .result-box .detail-line {
+        gap: 0.8rem;
+        font-size: 0.8rem;
+      }
+      .pikachu-container {
+        width: 60px;
+        height: 60px;
+        top: -20px;
+        right: -5px;
+      }
+      .gengar-bg {
+        width: 120px;
+        height: 120px;
+        bottom: -30px;
+        right: -30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Partículas flutuantes -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Gengar no fundo -->
+  <div class="gengar-bg">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="80" fill="#6a2a8a" opacity="0.8"/>
+      <ellipse cx="70" cy="70" rx="25" ry="30" fill="#8a4aaa"/>
+      <ellipse cx="130" cy="70" rx="25" ry="30" fill="#8a4aaa"/>
+      <circle cx="70" cy="75" r="10" fill="#ffffff"/>
+      <circle cx="130" cy="75" r="10" fill="#ffffff"/>
+      <circle cx="72" cy="73" r="5" fill="#2a1a3a"/>
+      <circle cx="132" cy="73" r="5" fill="#2a1a3a"/>
+      <ellipse cx="100" cy="105" rx="30" ry="20" fill="#4a1a6a"/>
+      <path d="M60 130 Q80 160 100 140 Q120 160 140 130" stroke="#4a1a6a" stroke-width="6" fill="none"/>
+      <path d="M40 110 Q50 130 60 120 Q70 130 80 110" stroke="#4a1a6a" stroke-width="4" fill="none"/>
+      <path d="M120 110 Q130 130 140 120 Q150 130 160 110" stroke="#4a1a6a" stroke-width="4" fill="none"/>
+    </svg>
+  </div>
+
+  <div class="gamer-card">
+    <!-- Pikachu animado no canto -->
+    <div class="pikachu-container">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Corpo -->
+        <ellipse cx="50" cy="60" rx="30" ry="25" fill="#f5d742"/>
+        <!-- Cabeça -->
+        <circle cx="50" cy="40" r="22" fill="#f5d742"/>
+        <!-- Orelhas -->
+        <path d="M35 25 L25 5 L40 20 Z" fill="#f5d742" stroke="#d43f2a" stroke-width="1.5"/>
+        <path d="M65 25 L75 5 L60 20 Z" fill="#f5d742" stroke="#d43f2a" stroke-width="1.5"/>
+        <path d="M35 25 L28 12 L38 22 Z" fill="#2a1a3a"/>
+        <path d="M65 25 L72 12 L62 22 Z" fill="#2a1a3a"/>
+        <!-- Olhos -->
+        <circle cx="42" cy="38" r="6" fill="#2a1a3a"/>
+        <circle cx="58" cy="38" r="6" fill="#2a1a3a"/>
+        <circle cx="44" cy="36" r="2.5" fill="#ffffff"/>
+        <circle cx="60" cy="36" r="2.5" fill="#ffffff"/>
+        <!-- Boca -->
+        <path d="M44 47 Q50 53 56 47" stroke="#2a1a3a" stroke-width="2" fill="none"/>
+        <!-- Bochechas vermelhas -->
+        <ellipse cx="35" cy="46" rx="7" ry="5" fill="#d43f2a" opacity="0.6"/>
+        <ellipse cx="65" cy="46" rx="7" ry="5" fill="#d43f2a" opacity="0.6"/>
+        <!-- Rabo -->
+        <path d="M50 82 Q60 85 70 75 Q80 65 75 55 Q72 50 68 55 Q65 60 70 65 Q68 70 62 72 Q55 74 50 82 Z" fill="#f5d742" stroke="#d43f2a" stroke-width="1.5"/>
+        <!-- Listras no rabo -->
+        <path d="M68 58 L72 62" stroke="#8a6a1a" stroke-width="1.5"/>
+        <path d="M66 64 L70 68" stroke="#8a6a1a" stroke-width="1.5"/>
+        <!-- Braços -->
+        <ellipse cx="28" cy="60" rx="6" ry="10" fill="#f5d742" transform="rotate(-20 28 60)"/>
+        <ellipse cx="72" cy="60" rx="6" ry="10" fill="#f5d742" transform="rotate(20 72 60)"/>
+        <!-- Pés -->
+        <ellipse cx="38" cy="82" rx="10" ry="6" fill="#f5d742"/>
+        <ellipse cx="62" cy="82" rx="10" ry="6" fill="#f5d742"/>
+      </svg>
+    </div>
+
+    <div class="card-content">
+
+      <!-- cabeçalho -->
+      <div class="header">
+        <div class="header-left">
+          <svg class="pokeball-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="48" fill="#e8edf4" stroke="#2a3a5a" stroke-width="2"/>
+            <path d="M2 50 A48 48 0 0 1 98 50 L50 50 Z" fill="#d43f2a" stroke="none"/>
+            <rect x="2" y="46" width="96" height="8" fill="#2a3a5a" rx="2"/>
+            <circle cx="50" cy="50" r="16" fill="#e8edf4" stroke="#2a3a5a" stroke-width="2"/>
+            <circle cx="50" cy="50" r="8" fill="#d43f2a" stroke="none"/>
+            <circle cx="50" cy="50" r="3" fill="#e8edf4" stroke="none"/>
+            <ellipse cx="34" cy="34" rx="10" ry="8" fill="rgba(255,255,255,0.2)" transform="rotate(-30 34 34)"/>
+          </svg>
+          <h1>KK · calc</h1>
+        </div>
+        <span class="badge">⚡ Pokex</span>
+      </div>
+
+      <!-- campo: preço do KK -->
+      <div class="field-group">
+        <div class="field-label">
+          <span class="emoji-icon">🪙</span> Preço de 1 KK
+        </div>
+        <div class="input-wrapper">
+          <span class="currency-symbol">R$</span>
+          <input type="number" id="precoKK" value="3.00" step="0.01" min="0.01" placeholder="ex: 3.00">
+        </div>
+      </div>
+
+      <!-- campo: valor em reais -->
+      <div class="field-group">
+        <div class="field-label">
+          <span class="emoji-icon">💰</span> Quanto você vai comprar (R$)
+        </div>
+        <div class="input-wrapper">
+          <span class="currency-symbol">R$</span>
+          <input type="number" id="valorReais" value="500" step="0.01" min="0.01" placeholder="ex: 500">
+        </div>
+      </div>
+
+      <!-- botão -->
+      <button class="btn-calc" id="calcularBtn">
+        <span class="btn-icon">⚡</span> Calcular KKs
+      </button>
+
+      <!-- resultado -->
+      <div class="result-box" id="resultBox">
+        <div class="label-small">🎮 total de KKs</div>
+        <div class="kk-amount" id="kkResult">
+          166 <span class="kk-label">KKs</span>
+        </div>
+        <div class="detail-line">
+          <span>💵 <strong id="reaisUsados">R$ 498,00</strong></span>
+          <span class="troco-highlight" id="trocoContainer">🔄 troco <strong id="trocoResult">R$ 2,00</strong></span>
+        </div>
+        <div class="preco-unitario">
+          ⚡ <strong id="precoUnitarioDisplay">R$ 3,00</strong> / KK
+        </div>
+      </div>
+
+      <!-- footer -->
+      <div class="footer-note">
+        <svg class="footer-pokeball" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="48" fill="#e8edf4" stroke="#2a3a5a" stroke-width="2"/>
+          <path d="M2 50 A48 48 0 0 1 98 50 L50 50 Z" fill="#d43f2a" stroke="none"/>
+          <rect x="2" y="46" width="96" height="8" fill="#2a3a5a" rx="2"/>
+          <circle cx="50" cy="50" r="16" fill="#e8edf4" stroke="#2a3a5a" stroke-width="2"/>
+          <circle cx="50" cy="50" r="8" fill="#d43f2a" stroke="none"/>
+          <circle cx="50" cy="50" r="3" fill="#e8edf4" stroke="none"/>
+        </svg>
+        <span class="dev">desenvolvido por <strong>Aislan Peixoto</strong></span>
+        <span class="separator">✦</span>
+        <span style="color:#8a9bb0;">PokexGames</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ── Partículas ──
+      function createParticles() {
+        const container = document.getElementById('particles');
+        const colors = ['#d43f2a', '#f5d742', '#2a3a5a', '#80b0c8', '#e8edf4'];
+        
+        for (let i = 0; i < 25; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'particle';
+          const size = 4 + Math.random() * 8;
+          particle.style.width = size + 'px';
+          particle.style.height = size + 'px';
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+          particle.style.animationDuration = 15 + Math.random() * 25 + 's';
+          particle.style.animationDelay = Math.random() * 20 + 's';
+          particle.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+          container.appendChild(particle);
+        }
+      }
+      createParticles();
+
+      // ── Elementos ──
+      const precoInput = document.getElementById('precoKK');
+      const valorInput = document.getElementById('valorReais');
+      const calcularBtn = document.getElementById('calcularBtn');
+
+      const kkResult = document.getElementById('kkResult');
+      const reaisUsados = document.getElementById('reaisUsados');
+      const trocoResult = document.getElementById('trocoResult');
+      const trocoContainer = document.getElementById('trocoContainer');
+      const precoUnitarioDisplay = document.getElementById('precoUnitarioDisplay');
+
+      function formatarMoeda(valor) {
+        return 'R$ ' + valor.toFixed(2).replace('.', ',');
+      }
+
+      function calcular() {
+        let preco = parseFloat(precoInput.value.replace(',', '.'));
+        let reais = parseFloat(valorInput.value.replace(',', '.'));
+
+        if (isNaN(preco) || preco <= 0) {
+          preco = 3.00;
+          precoInput.value = '3.00';
+        }
+        if (isNaN(reais) || reais <= 0) {
+          reais = 500;
+          valorInput.value = '500';
+        }
+
+        const precoCentavos = Math.round(preco * 100);
+        const reaisCentavos = Math.round(reais * 100);
+
+        const kksInteiros = Math.floor(reaisCentavos / precoCentavos);
+        const trocoCentavos = reaisCentavos % precoCentavos;
+        const reaisGastosCentavos = kksInteiros * precoCentavos;
+
+        const reaisGastos = reaisGastosCentavos / 100;
+        const troco = trocoCentavos / 100;
+
+        const kkElement = kkResult;
+        kkElement.classList.remove('pop');
+        void kkElement.offsetWidth;
+        kkElement.innerHTML = kksInteiros + ' <span class="kk-label">KKs</span>';
+        kkElement.classList.add('pop');
+
+        reaisUsados.innerText = formatarMoeda(reaisGastos);
+        trocoResult.innerText = formatarMoeda(troco);
+        precoUnitarioDisplay.innerText = formatarMoeda(preco);
+
+        trocoContainer.classList.remove('zero-troco');
+        if (troco === 0) {
+          trocoContainer.classList.add('zero-troco');
+        }
+      }
+
+      calcularBtn.addEventListener('click', calcular);
+
+      precoInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') calcular(); });
+      valorInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') calcular(); });
+
+      precoInput.addEventListener('blur', function() {
+        let val = this.value.replace(',', '.');
+        let num = parseFloat(val);
+        if (!isNaN(num) && num > 0) {
+          this.value = num.toFixed(2);
+        } else {
+          this.value = '3.00';
+        }
+      });
+      valorInput.addEventListener('blur', function() {
+        let val = this.value.replace(',', '.');
+        let num = parseFloat(val);
+        if (!isNaN(num) && num > 0) {
+          this.value = num.toFixed(2);
+        } else {
+          this.value = '500.00';
+        }
+      });
+
+      calcular();
+    })();
+  </script>
+</body>
+</html>
